@@ -4,6 +4,7 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include <libgen.h>
+#include "../include/config.h"
 #include "../include/alpha_router.h"
 #include "../include/shell.h"
 #include "../include/custom_ui_modules.h"
@@ -21,7 +22,9 @@ void route_alpha_command(char **args)
     {
         if (strcmp(args[2], "init") == 0)
         {
-            system("/app/scripts/git_init.sh");
+            char cmd[1024];
+            snprintf(cmd, sizeof(cmd), "%s/git_init.sh", SCRIPTS_PATH);
+            system(cmd);
             return;
         }
     }
@@ -30,7 +33,9 @@ void route_alpha_command(char **args)
     {
         if (strcmp(args[2], "all") == 0 || strcmp(args[2], "-a") == 0)
         {
-            system("/app/scripts/git_clone_all.sh");
+            char cmd[1024];
+            snprintf(cmd, sizeof(cmd), "%s/git_clone_all.sh", SCRIPTS_PATH);
+            system(cmd);
             return;
         }
     }
@@ -41,7 +46,9 @@ void route_alpha_command(char **args)
         {
             if (strcmp(args[3], "profile") == 0)
             {
-                system("/app/scripts/get_github_info.sh");
+                char cmd[1024];
+                snprintf(cmd, sizeof(cmd), "%s/get_github_info.sh", SCRIPTS_PATH);
+                system(cmd);
                 return;
             }
         }
@@ -51,7 +58,9 @@ void route_alpha_command(char **args)
     {
         if (strcmp(args[2], "init") == 0)
         {
-            system("/app/scripts/react_init.sh");
+            char cmd[1024];
+            snprintf(cmd, sizeof(cmd), "%s/react_init.sh", SCRIPTS_PATH);
+            system(cmd);
             return;
         }
     }
@@ -60,7 +69,9 @@ void route_alpha_command(char **args)
     {
         if (strcmp(args[2], "init") == 0)
         {
-            system("/app/scripts/next_init.sh");
+            char cmd[1024];
+            snprintf(cmd, sizeof(cmd), "%s/next_init.sh", SCRIPTS_PATH);
+            system(cmd);
             return;
         }
     }
@@ -73,11 +84,11 @@ void route_alpha_command(char **args)
         int result = system(command);
         if (result == 0)
         {
-            printf("\n\n\t✅ '%s' installed successfully.\n", args[2]);
+            printf("\n\n\t[✓] '%s' installed successfully.\n", args[2]);
         }
         else
         {
-            printf("\n\n\t❌ Failed to install '%s'.\n", args[2]);
+            printf("\n\n\t[✗] Failed to install '%s'.\n", args[2]);
         }
         return;
     }
@@ -88,7 +99,7 @@ void route_alpha_command(char **args)
         if (stat(args[2], &st) == 0 && S_ISDIR(st.st_mode))
         {
             char command[1024];
-            snprintf(command, sizeof(command), "cp -r %s /app/server/static/pages/", args[2]);
+            snprintf(command, sizeof(command), "cp -r %s %s/static/pages/", args[2], SERVER_PATH);
 
             int status = system(command);
 
@@ -102,7 +113,7 @@ void route_alpha_command(char **args)
                 }
                 char *dir_name = basename(path_copy);
 
-                printf("\t ✅ PAGE ADDED SUCCESSFULLY!!!\n\n");
+                printf("\t [✓] PAGE ADDED SUCCESSFULLY!!!\n\n");
                 GREEN();
                 printf("   View it at: \033[0;34mhttp://localhost:8080/pages/%s/\033[0m\n", dir_name);
                 RESET();
@@ -114,12 +125,12 @@ void route_alpha_command(char **args)
             }
             else
             {
-                fprintf(stderr, "❌ Failed to copy the folder.\n");
+                fprintf(stderr, "[✗] Failed to copy the folder.\n");
             }
         }
         else
         {
-            printf("❌ Provided path is invalid or not a directory.\n");
+            printf("[✗] Provided path is invalid or not a directory.\n");
         }
         return;
     }
@@ -159,12 +170,16 @@ void route_alpha_command(char **args)
     {
         if (strcmp(args[2], "server") == 0)
         {
-            system("cd /app/server/ && make clean");
+            char cmd[1024];
+            snprintf(cmd, sizeof(cmd), "cd %s && make clean", SERVER_PATH);
+            system(cmd);
             return;
         }
         else if (strcmp(args[2], "scheduler") == 0)
         {
-            system("cd /app/scheduler/ && make clean");
+            char cmd[1024];
+            snprintf(cmd, sizeof(cmd), "cd %s && make clean", SCHEDULER_PATH);
+            system(cmd);
             return;
         }
     }
@@ -173,21 +188,28 @@ void route_alpha_command(char **args)
     {
         if (args[2] && ((strcmp(args[2], "server") == 0) || (strcmp(args[2], "dev") == 0)))
         {
-            system("cd /app/server/ && make");
-            system("cd /app/server/ && ./bin/server");
+            char cmd[1024];
+            snprintf(cmd, sizeof(cmd), "cd %s && make", SERVER_PATH);
+            system(cmd);
+            snprintf(cmd, sizeof(cmd), "cd %s && ./bin/server", SERVER_PATH);
+            system(cmd);
             return;
         }
         else if (args[2] && (strcmp(args[2], "scheduler") == 0))
         {
-            system("cd /app/scheduler/ && make");
-            system("cd /app/scheduler/ && ./bin/cpu_scheduling");
+            char cmd[1024];
+            snprintf(cmd, sizeof(cmd), "cd %s && make", SCHEDULER_PATH);
+            system(cmd);
+            snprintf(cmd, sizeof(cmd), "cd %s && ./bin/cpu_scheduling", SCHEDULER_PATH);
+            system(cmd);
             return;
         }
     }
 
     if ((strcmp(args[1], "explain") == 0 || strcmp(args[1], "generate") == 0 || strcmp(args[1], "ask") == 0) && args[2])
     {
-        char python_cmd[MAX_INPUT_SIZE] = "python3 /app/shell/main.py \"";
+        char python_cmd[MAX_INPUT_SIZE];
+        snprintf(python_cmd, sizeof(python_cmd), "python3 %s/main.py \"", SHELL_PATH);
         for (int j = 2; args[j]; j++)
         {
             strcat(python_cmd, args[j]);
