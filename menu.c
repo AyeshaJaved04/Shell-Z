@@ -46,14 +46,13 @@ const char *options[NUM_OPTIONS] = {
     "Shell-Z",
     "Shell-Z-mation (Shell-Z with animations)"};
 
-
 // --- Border & UI Functions ---
 
 void draw_border()
 {
     int rows, cols;
     get_terminal_size(&rows, &cols);
-    GREEN();
+    printf("\033[0;32m"); // Green color - unconditional
     for (int i = 1; i <= cols; i++)
     {
         gotoxy(i, 1);
@@ -68,7 +67,7 @@ void draw_border()
         gotoxy(cols, i);
         printf("|");
     }
-    RESET();
+    printf("\033[0m"); // Reset - unconditional
     fflush(stdout);
 }
 
@@ -79,12 +78,12 @@ void display_instructions()
     const char *nav_text = "Use arrow keys to navigate";
     const char *sel_text = "Press ENTER to select";
     gotoxy((cols - strlen(nav_text)) / 2, rows - 3);
-    GREEN();
+    printf("\033[0;32m"); // Green - unconditional
     printf("%s", nav_text);
-    RESET();
+    printf("\033[0m"); // Reset - unconditional
     gotoxy((cols - strlen(sel_text)) / 2, rows - 2);
     printf("%s", sel_text);
-    RESET();
+    printf("\033[0m"); // Reset - unconditional
 }
 
 void display_menu(int current_selection)
@@ -106,16 +105,15 @@ void display_menu(int current_selection)
 
         if (i == current_selection)
         {
-            BOLD();
-            WHITE();
+            printf("\033[1;37m"); // Bold White - unconditional
             printf("> %s <", options[i]);
-            RESET();
+            printf("\033[0m"); // Reset - unconditional
         }
         else
         {
-            GREEN();
+            printf("\033[0;32m"); // Green - unconditional
             printf("  %s  ", options[i]);
-            RESET();
+            printf("\033[0m"); // Reset - unconditional
         }
     }
 
@@ -134,12 +132,10 @@ void display_menu(int current_selection)
     gotoxy(1, text_y);
     printf("\033[2K"); // ANSI code to erase the entire line
 
-
     gotoxy(text_x, text_y);
-    WHITE();
-    BOLD();
+    printf("\033[1;37m"); // Bold White - unconditional
     printf("%s", selection_text);
-    RESET();
+    printf("\033[0m"); // Reset - unconditional
 
     gotoxy(1, 1);
     fflush(stdout);
