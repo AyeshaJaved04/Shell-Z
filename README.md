@@ -120,14 +120,29 @@ cd Shell-Z
 ```
 
 3. Build Shell-Z
+
+**First-time users:** The build process will automatically configure paths for your system. You'll be prompted to confirm the detected installation directory.
+
 ```bash
-make build || make
+make build
+```
+
+The first build will:
+- Detect your Shell-Z installation path
+- Generate configuration files automatically
+- Build the executable
+
+If you need to reconfigure paths later (e.g., after moving the repository):
+```bash
+make reconfigure
 ```
 
 4. Run the Executable
 ```bash
 ./bin/main
 ```
+
+> **Note:** For detailed information about path configuration, see [PATH_SETUP.md](PATH_SETUP.md)
 
 ## AI Integration
 Shell-Z comes pre-configured to interact with multiple state-of-the-art AI models directly from your terminal via the alpha explain and alpha use commands. These integrations enable you to perform AI-powered tasks like code explanations, debugging, documentation help, and more — without leaving the command line.

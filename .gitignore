@@ -58,6 +58,6 @@ include/config.h
 # Note: include/config.h.template SHOULD be committed to Git!
 
 
-docs/scripts/check_git_ready.sh
+scripts/check_git_ready.sh
 scripts/test_configuration.sh
 docs/
