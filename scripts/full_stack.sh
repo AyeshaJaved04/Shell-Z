@@ -1,7 +1,7 @@
 read -p "→ Enter the MERN project root folder name: " project_root
 
 if [ -z "$project_root" ]; then
-  echo "❌ Project name cannot be empty."
+  echo "[✗] Project name cannot be empty."
   exit 1
 fi
 
@@ -17,7 +17,7 @@ client_folder=${client_folder:-client}
 npm create vite@latest "$client_folder" -- --template react
 
 if [ $? -ne 0 ]; then
-  echo "❌ Failed to create React frontend."
+  echo "[✗] Failed to create React frontend."
   exit 1
 fi
 
@@ -26,7 +26,7 @@ cd "$client_folder" || exit
 read -p "→ Do you want to install common frontend dependencies (react-router-dom, axios)? (y/n): " INSTALL_COMMON_FRONTEND
 if [[ "$INSTALL_COMMON_FRONTEND" =~ ^[yY]$ ]]; then
   npm install react-router-dom axios
-  echo "✅ Installed react-router-dom and axios."
+  echo "[✓] Installed react-router-dom and axios."
 fi
 
 read -p "→ Install additional frontend dependencies? (y/n): " INSTALL_EXTRA_FE
@@ -71,8 +71,8 @@ const PORT = process.env.PORT || 5000;
 const MONGO_URI = process.env.MONGO_URI;
 
 mongoose.connect(MONGO_URI, { useNewUrlParser: true, useUnifiedTopology: true })
-  .then(() => console.log('✅ MongoDB connected'))
-  .catch(err => console.error('❌ MongoDB connection error:', err));
+  .then(() => console.log('[✓] MongoDB connected'))
+  .catch(err => console.error('[✗] MongoDB connection error:', err));
 
 app.get('/', (req, res) => res.send('Hello from backend!'));
 
@@ -96,4 +96,4 @@ cd ..
 echo ""
 echo " "
 
-echo "✅ MERN stack project '$project_root' initialized!"
+echo "[✓] MERN stack project '$project_root' initialized!"

@@ -1,7 +1,7 @@
 read -p "→ Enter the project name: " project_name
 
 if [ -z "$project_name" ]; then
-  echo "❌ Project name cannot be empty."
+  echo "[✗] Project name cannot be empty."
   exit 1
 fi
 
@@ -9,7 +9,7 @@ npm create vite@latest "$project_name" -- --template react
 
 if [ $? -eq 0 ]; then
     echo " "
-    echo "✅ React project '$project_name' created successfully."
+    echo "[✓] React project '$project_name' created successfully."
 
         cd "$project_name" || exit
 
@@ -18,7 +18,7 @@ if [ $? -eq 0 ]; then
           echo "Installing react-router-dom and axios..."
           npm install react-router-dom axios
           echo " "
-          echo "✅ Common dependencies installed."
+          echo "[✓] Common dependencies installed."
         fi
 
         read -p "→ Do you want to install additional dependencies? (y/n): " INSTALL_EXTRA
@@ -29,18 +29,18 @@ if [ $? -eq 0 ]; then
             echo "𝌗 Installing: $extra_deps"
             npm install $extra_deps
             echo " "
-            echo "✅ Additional dependencies installed."
+            echo "[✓] Additional dependencies installed."
           else
             echo "⚠️ No additional dependencies entered. Skipping..."
           fi
         fi
 
-        echo "✅ Setup complete."
+        echo "[✓] Setup complete."
         echo "→ Starting the development server..."
         npm run dev
     else
         echo "⚠️ Skipped moving into project directory."
     fi
 else
-  echo "❌ Failed to create React project."
+  echo "[✗] Failed to create React project."
 fi

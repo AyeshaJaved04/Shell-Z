@@ -15,4 +15,4 @@ for repo in $repos; do
     echo " "
 done
 echo " "
-echo "✅ All repositories from $GH_USER have been cloned."
+echo "[✓] All repositories from $GH_USER have been cloned."

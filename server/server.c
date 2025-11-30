@@ -31,7 +31,7 @@ void show_loading_spinner(const char *message, int duration_ms)
         usleep(90000); // 100ms
     }
 
-    printf("\b✅\n"); // Success checkmark
+    printf("\b[✓]\n"); // Success checkmark
 }
 
 void server_running(long ms)

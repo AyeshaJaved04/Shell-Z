@@ -21,11 +21,11 @@ void execute_brew_install(const char *package_name)
 
     if (result == 0)
     {
-        printf("✅ Package '%s' installed successfully.\n", package_name);
+        printf("[✓] Package '%s' installed successfully.\n", package_name);
     }
     else
     {
-        printf("❌ Failed to install package '%s'.\n", package_name);
+        printf("[✗] Failed to install package '%s'.\n", package_name);
     }
 }
 
@@ -50,6 +50,7 @@ start:
     {
         // For simple mode, just clear the screen, show the static logo,
         // and add spacing before the prompt.
+        system("clear");
         system("clear");
         display_logo();
         printf("\n\n\n");
