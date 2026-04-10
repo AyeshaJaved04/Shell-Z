@@ -218,6 +218,8 @@ void route_alpha_command(char **args)
         }
         strcat(python_cmd, "\" ");
         strcat(python_cmd, selected_model);
+        strcat(python_cmd, " ");
+        strcat(python_cmd, args[1]);
         system(python_cmd);
         return;
     }
