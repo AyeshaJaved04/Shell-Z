@@ -11,8 +11,9 @@ if __name__ == "__main__":
 
     user_query = sys.argv[1]
     model_name = sys.argv[2].lower()
+    subcommand = sys.argv[3].lower() if len(sys.argv) >= 4 else "ask"
 
-    raw_response = model_router(model_name, user_query)
+    raw_response = model_router(model_name, user_query, subcommand)
 
     if "Shell-Z doesn't support" in raw_response:
         print(raw_response)

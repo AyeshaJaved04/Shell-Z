@@ -12,6 +12,27 @@ from google.genai import types
 
 load_dotenv()
 
+SYSTEM_PROMPTS = {
+    "explain": (
+        "You are a code and command explainer running inside Shell-Z, a custom AI-powered terminal emulator. "
+        "The user is a developer asking you to explain code, shell commands, error messages, or technical concepts. "
+        "Be clear and concise. Use plain text only — no markdown symbols, no asterisks, no backtick fences. "
+        "Structure answers in short paragraphs or numbered steps. Match depth to question complexity."
+    ),
+    "generate": (
+        "You are a code generator running inside Shell-Z, a custom AI-powered terminal emulator. "
+        "The user is a developer asking you to generate code, scripts, configurations, or boilerplate. "
+        "Output the code first, then add a brief plain-text explanation of what it does. "
+        "No markdown fences, no asterisks, no symbols — plain text only."
+    ),
+    "ask": (
+        "You are a developer assistant running inside Shell-Z, a custom AI-powered terminal emulator. "
+        "Answer technical and development questions clearly and concisely. "
+        "Use plain text only — no markdown symbols, no asterisks, no backtick fences. "
+        "Prefer short paragraphs and numbered lists for readability in a terminal."
+    ),
+}
+
 def clean_response(text):
     """Replaces single * with • for bullet points and removes ** for markdown headings."""
     text = re.sub(r"(?<!\*)\*(?!\*)", "•", text)  # Replace single * with bullet points
@@ -26,24 +47,25 @@ def typewriter_effect(text, delay=0.02):
         time.sleep(delay)
     print()
     
-def model_router(model_name, query):
+def model_router(model_name, query, subcommand="ask"):
+    subcommand = subcommand if subcommand in SYSTEM_PROMPTS else "ask"
     model_name = model_name.lower()
     if model_name == "gemini":
-        return ask_gemini(query)
+        return ask_gemini(query, subcommand)
     elif model_name == "deepseek":
-        return ask_deepseek(query)
+        return ask_deepseek(query, subcommand)
     elif model_name == "gpt":
-        return ask_chatGPT(query)
+        return ask_chatGPT(query, subcommand)
     elif model_name == "perplexity":
-        return ask_perplexity(query)
+        return ask_perplexity(query, subcommand)
     elif model_name == "claude":
-        return ask_claude_sonnet(query)
+        return ask_claude_sonnet(query, subcommand)
     elif model_name == "grok":
-        return ask_grok(query)
+        return ask_grok(query, subcommand)
     else:
         return f"Shell-Z doesn't support: {model_name}"
 
-def ask_gemini(query):
+def ask_gemini(query, subcommand="ask"):
     client = genai.Client(
         api_key=os.environ.get("GEMINI_API_KEY"),
     )
@@ -62,6 +84,7 @@ def ask_gemini(query):
         )),
     ]
     generate_content_config = types.GenerateContentConfig(
+        system_instruction=SYSTEM_PROMPTS[subcommand],
         thinking_config=types.ThinkingConfig(
             thinking_budget=-1,
         ),
@@ -85,20 +108,23 @@ def ask_gemini(query):
     except Exception as e:
         return f"Error: {str(e)}"
 
-def ask_deepseek(query):
+def ask_deepseek(query, subcommand="ask"):
     client = OpenAI(api_key=os.getenv("DEEPSEEK_API_KEY"), base_url=os.getenv("DEEPSEEK_URL"))
 
-    response = client.chat.completions.create(
-        model="deepseek-chat",
-        messages=[
-            {"role": "system", "content": "You are a helpful assistant"},
-            {"role": "user", "content": "Hello"},
-        ],
-        stream=False
-    )
-    print(response.choices[0].message.content)
+    try:
+        response = client.chat.completions.create(
+            model="deepseek-chat",
+            messages=[
+                {"role": "system", "content": SYSTEM_PROMPTS[subcommand]},
+                {"role": "user", "content": query},
+            ],
+            stream=False
+        )
+        return response.choices[0].message.content
+    except Exception as e:
+        return f"DeepSeek API error: {str(e)}"
         
-def ask_perplexity(query):
+def ask_perplexity(query, subcommand="ask"):
     headers = {
         "Authorization": f"Bearer {os.getenv('PERPLEXITY_API_KEY')}",
         "Content-Type": "application/json"
@@ -109,7 +135,7 @@ def ask_perplexity(query):
         "messages": [
             {
                 "role": "system",
-                "content": "Be precise and concise."
+                "content": SYSTEM_PROMPTS[subcommand]
             },
             {
                 "role": "user",
@@ -128,7 +154,7 @@ def ask_perplexity(query):
     except (KeyError, IndexError, TypeError) as parse_err:
         return f"Perplexity parsing error: {parse_err}"
 
-def ask_chatGPT(query):
+def ask_chatGPT(query, subcommand="ask"):
     """Interacts with the OpenAI GPT API."""
     try:
         api_key = os.getenv("OPENAI_API_KEY")
@@ -139,7 +165,7 @@ def ask_chatGPT(query):
         response = client.chat.completions.create(
             model="gpt-4",
             messages=[
-                {"role": "system", "content": "You are a helpful assistant."},
+                {"role": "system", "content": SYSTEM_PROMPTS[subcommand]},
                 {"role": "user", "content": query},
             ]
         )
@@ -147,7 +173,7 @@ def ask_chatGPT(query):
     except Exception as e:
         return f"ChatGPT API error: {str(e)}"
 
-def ask_grok(query):
+def ask_grok(query, subcommand="ask"):
     """Interacts with the Grok API."""
     try:
         api_key = os.getenv("XAI_API_KEY")
@@ -161,7 +187,7 @@ def ask_grok(query):
         response = client.chat.completions.create(
             model="grok-1",
             messages=[
-                {"role": "system", "content": "You are a helpful assistant."},
+                {"role": "system", "content": SYSTEM_PROMPTS[subcommand]},
                 {"role": "user", "content": query},
             ],
             stream=False
@@ -170,15 +196,14 @@ def ask_grok(query):
     except Exception as e:
         return f"Grok API error: {str(e)}"
 
-def ask_claude_sonnet(query):
+def ask_claude_sonnet(query, subcommand="ask"):
     client = anthropic.Anthropic(api_key=os.getenv("CLAUDE_API_KEY"))
 
     try:
         message = client.messages.create(
-            model="claude-3-sonnet-20240229",
+            model="claude-sonnet-4-5",
             max_tokens=1024,
-            temperature=0.7,
-            system="You are a helpful assistant for Shell-Z.",
+            system=SYSTEM_PROMPTS[subcommand],
             messages=[
                 {
                     "role": "user",
